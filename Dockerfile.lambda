@@ -1,0 +1,23 @@
+FROM public.ecr.aws/lambda/python:3.9
+
+# Install system dependencies for OpenCV
+# Lambda environment is based on Amazon Linux 2
+RUN yum install -y mesa-libGL
+
+COPY requirements.txt .
+
+# Install dependencies
+# We use --no-cache-dir to keep image size small
+# Note: For production, you might want to use torch-cpu specifically to save space
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy function code
+COPY src/ src/
+COPY api.py .
+COPY lambda_handler.py .
+COPY src/config.py src/
+COPY fraud_detection_model.pth .
+
+# Set the CMD to your handler (could also be done as a parameter override outside of the Dockerfile)
+CMD [ "lambda_handler.handler" ]
